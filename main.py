@@ -9,6 +9,18 @@ only backup of anything is a sticky note on a colleague's monitor.
 The output is fully deterministic: no randomness, no clock, no
 network, no input files. Running this script twice produces the
 same byte-for-byte file.
+
+Structure (three beats, one line):
+  1. Setup — the wipe is coming in 90 seconds.
+  2. Confession — the "fixed" 2021 bug was only renamed
+     "legacy behavior".
+  3. Punchline — the only backup is a sticky note on Dave's
+     monitor.
+
+Limits (contest gate, enforced by check_entry below):
+  - Exactly one line, no embedded newline or control characters.
+  - No leading or trailing whitespace.
+  - 1-200 characters; this entry is exactly 159 characters.
 """
 
 import os
@@ -17,6 +29,10 @@ import sys
 OUTPUT_PATH = "/output/entry.txt"
 MIN_CHARS = 1
 MAX_CHARS = 200
+# Pinned length of the fixed entry below. check_entry() rejects any
+# drift, so an accidental edit to a beat fails loudly instead of
+# silently submitting a different line.
+EXPECTED_CHARS = 159
 
 # The line, assembled from its three beats: the wipe is coming,
 # the confession escalates, and the punchline reveals where the
@@ -29,7 +45,12 @@ PUNCHLINE_BEAT = "and the only backup is a sticky note on Dave's monitor."
 
 
 def compose_line():
-    """Return the entry as one single line."""
+    """Join the three beats into the entry as one single line.
+
+    The separators carry the punctuation: a full stop after the
+    setup, a comma after the confession, so the joined text reads
+    as one sentence flowing setup -> twist -> punchline.
+    """
     return SETUP_BEAT + ". " + CONFESSION_BEAT + ", " + PUNCHLINE_BEAT
 
 
@@ -47,6 +68,11 @@ def check_entry(text):
         return "entry must be %d-%d characters, got %d" % (
             MIN_CHARS,
             MAX_CHARS,
+            len(text),
+        )
+    if len(text) != EXPECTED_CHARS:
+        return "entry must be %d characters, got %d" % (
+            EXPECTED_CHARS,
             len(text),
         )
     return None
